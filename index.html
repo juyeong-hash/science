@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>과학 시간 5모둠 구성 프로그램</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Gothic:wght@400;700;800&display=swap');
+        body {
+            font-family: 'Nanum Gothic', sans-serif;
+        }
+        .title-font {
+            font-family: 'Gowun Dodum', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white shadow-md py-6 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-indigo-600 p-2.5 rounded-lg shadow-inner">
+                    <i class="fa-solid fa-flask-vial text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight title-font">신나는 과학 시간 🧬</h1>
+                    <p class="text-xs text-indigo-200 mt-0.5">쉽고 공정하게 구성하는 5모둠 편성기</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-sm bg-indigo-700 px-4 py-2 rounded-full border border-indigo-500/30">
+                <i class="fa-solid fa-people-group"></i>
+                <span>목표 모둠 수: <strong class="text-yellow-300">5개 모둠</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left Column: Input and Options (1/3 width on desktop) -->
+        <section class="lg:col-span-1 flex flex-col gap-6">
+            
+            <!-- Instructions and Quick Presets -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <h2 class="font-bold text-lg text-slate-900 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-indigo-500"></i> 빠른 시작 가이드
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                    학생 이름을 한 줄에 한 명씩 입력하세요. 성별을 구분하여 입력하면 모둠 내 성별 비율을 균등하게 맞출 수 있습니다.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="loadSampleData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-1.5 px-3 rounded-lg border border-slate-200 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-database text-slate-500"></i> 샘플 데이터 넣기
+                    </button>
+                    <button onclick="clearAll()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 py-1.5 px-3 rounded-lg border border-rose-100 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> 초기화
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Input Form -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex-grow flex flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-user-pen text-indigo-500"></i> 학생 명단 입력
+                    </h2>
+                    <span id="studentCountBadge" class="bg-indigo-50 text-indigo-600 text-xs font-bold px-2.5 py-1 rounded-full border border-indigo-100">
+                        등록: 0명
+                    </span>
+                </div>
+                
+                <!-- Format Helper Toggle -->
+                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100/50 text-xs text-indigo-900 mb-3">
+                    <p class="font-semibold mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>입력 예시 포맷:</p>
+                    <p class="text-indigo-700/80">이름(성별) 또는 이름만 입력 가능</p>
+                    <p class="text-slate-500 mt-1">예: 김철수(남) / 이영희(여) / 박민수</p>
+                </div>
+
+                <div class="flex-grow flex flex-col gap-4">
+                    <textarea id="studentTextarea" 
+                              class="w-full flex-grow min-h-[250px] p-4 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all resize-y placeholder:text-slate-400"
+                              placeholder="김과학(남)&#10;이실험(여)&#10;박지구(남)&#10;최원소(여)&#10;정화학"
+                              oninput="updateStudentCount()"></textarea>
+
+                    <!-- Grouping Options -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">배정 기준 설정</p>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="relative flex flex-col p-3 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all">
+                                <input type="radio" name="genderRule" value="balanced" checked class="absolute top-3 right-3 text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-xs font-bold text-slate-800">성별 균등 배정</span>
+                                <span class="text-[10px] text-slate-400 mt-1">남/여 성비를 균등하게 조합</span>
+                            </label>
+                            <label class="relative flex flex-col p-3 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-all">
+                                <input type="radio" name="genderRule" value="random" class="absolute top-3 right-3 text-indigo-600 focus:ring-indigo-500">
+                                <span class="text-xs font-bold text-slate-800">완전 랜덤 배정</span>
+                                <span class="text-[10px] text-slate-400 mt-1">조건 없이 무작위로 혼합</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button onclick="generateGroups()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl transition-all shadow-md shadow-indigo-200 flex items-center justify-center gap-2 group">
+                        <i class="fa-solid fa-wand-magic-sparkles group-hover:animate-bounce"></i>
+                        <span>모둠 구성하기 (5개 모둠)</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Result Area (2/3 width on desktop) -->
+        <section id="resultSection" class="lg:col-span-2 flex flex-col gap-6">
+            
+            <!-- Welcome or State Empty PlaceHolder -->
+            <div id="emptyState" class="bg-white p-12 rounded-2xl shadow-sm border border-slate-100 text-center flex flex-col items-center justify-center min-h-[450px]">
+                <div class="w-24 h-24 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mb-6 animate-pulse">
+                    <i class="fa-solid fa-people-arrows text-4xl"></i>
+                </div>
+                <h3 class="font-bold text-xl text-slate-800 mb-2 title-font">아직 생성된 모둠이 없습니다</h3>
+                <p class="text-sm text-slate-500 max-w-sm leading-relaxed mb-6">
+                    왼쪽 명단 입력창에 학생들의 이름을 입력한 뒤 <strong class="text-indigo-600">모둠 구성하기</strong> 버튼을 눌러주세요!
+                </p>
+                <button onclick="loadSampleAndGenerate()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold py-2.5 px-5 rounded-xl border border-indigo-100 transition-all flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-magic"></i> 빠른 샘플로 먼저 확인해보기
+                </button>
+            </div>
+
+            <!-- Group Layout Container (Hidden initially) -->
+            <div id="groupContainer" class="hidden flex flex-col gap-6">
+                
+                <!-- Action bar above groups -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-emerald-500"></i> 편성 결과
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">이름을 마우스로 드래그(선택)하여 수동으로 변경할 수도 있습니다.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyToClipboard()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-lg border border-slate-200 transition-all flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-copy"></i> 결과 복사하기
+                        </button>
+                        <button onclick="generateGroups()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 py-2 px-3 rounded-lg border border-indigo-100 transition-all flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-rotate"></i> 다시 섞기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Notification Box (Instead of Alert) -->
+                <div id="toastNotification" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-3 text-sm animate-fade-in">
+                    <i class="fa-solid fa-check-circle text-emerald-500 text-lg"></i>
+                    <span id="toastMessage">클립보드에 결과가 복사되었습니다!</span>
+                </div>
+
+                <!-- 5 Groups Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <!-- Dynamic Groups Render Here -->
+                    <div id="groupCard-1"></div>
+                    <div id="groupCard-2"></div>
+                    <div id="groupCard-3"></div>
+                    <div id="groupCard-4"></div>
+                    <div id="groupCard-5"></div>
+                </div>
+
+                <!-- Sci-themed Fun Box -->
+                <div class="bg-slate-800 text-white p-6 rounded-2xl shadow-sm relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 text-white/5 text-9xl">
+                        <i class="fa-solid fa-atom"></i>
+                    </div>
+                    <h3 class="font-bold text-base mb-2 flex items-center gap-2 text-indigo-300">
+                        <i class="fa-solid fa-bolt"></i> 모둠 미션 분담 제안
+                    </h3>
+                    <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                        모둠이 잘 굴러갈 수 있도록 아래 역할을 미리 지정해주면 좋습니다!
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-slate-700/50 p-2.5 rounded-lg border border-slate-600/30">
+                            <p class="font-bold text-indigo-200 mb-1">🧪 실험 대장</p>
+                            <p class="text-slate-400">실험 기구를 다루고 준비함</p>
+                        </div>
+                        <div class="bg-slate-700/50 p-2.5 rounded-lg border border-slate-600/30">
+                            <p class="font-bold text-emerald-200 mb-1">📝 기록 대장</p>
+                            <p class="text-slate-400">관찰 결과를 보고서에 기록함</p>
+                        </div>
+                        <div class="bg-slate-700/50 p-2.5 rounded-lg border border-slate-600/30">
+                            <p class="font-bold text-amber-200 mb-1">🛡️ 안전 대장</p>
+                            <p class="text-slate-400">실험 규칙과 안전 예방을 통제함</p>
+                        </div>
+                        <div class="bg-slate-700/50 p-2.5 rounded-lg border border-slate-600/30">
+                            <p class="font-bold text-rose-200 mb-1">📢 발표 대장</p>
+                            <p class="text-slate-400">모둠 결과물을 학급에 발표함</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>© Science Group Maker. 모든 결과는 로컬 브라우저에서 안전하게 처리됩니다.</p>
+        </div>
+    </footer>
+
+    <!-- Script Section -->
+    <script>
+        // Sample list of students (mix of names with/without gender markers)
+        const SAMPLE_STUDENTS = [
+            "김민지(여)", "이승민(남)", "박도윤(남)", "최지아(여)", "정우진(남)",
+            "강민서(여)", "윤준서(남)", "임하은(여)", "한예준(남)", "오수아(여)",
+            "서지호(남)", "신서윤(여)", "권민재(남)", "황지원(여)", "송주원(남)",
+            "안소율(여)", "전건우(남)", "홍채원(여)", "양시우(남)", "손다은(여)",
+            "유도현(남)", "배유진(여)", "백서진(남)", "조하린(여)", "남현우(남)"
+        ];
+
+        // Active state of generated groups
+        let activeGroups = [[], [], [], [], []];
+
+        // On Load, calculate student count if there is initial text
+        window.onload = function() {
+            updateStudentCount();
+        };
+
+        // Inject sample data to the textarea
+        function loadSampleData() {
+            const textarea = document.getElementById("studentTextarea");
+            textarea.value = SAMPLE_STUDENTS.join("\n");
+            updateStudentCount();
+        }
+
+        // Fast action: load sample and run the generation
+        function loadSampleAndGenerate() {
+            loadSampleData();
+            generateGroups();
+        }
+
+        // Clear all inputs and state
+        function clearAll() {
+            document.getElementById("studentTextarea").value = "";
+            document.getElementById("studentCountBadge").innerText = "등록: 0명";
+            document.getElementById("emptyState").classList.remove("hidden");
+            document.getElementById("groupContainer").classList.add("hidden");
+            activeGroups = [[], [], [], [], []];
+        }
+
+        // Update the badge with student counts
+        function updateStudentCount() {
+            const list = getParsedStudentList();
+            const badge = document.getElementById("studentCountBadge");
+            
+            const total = list.length;
+            const boys = list.filter(s => s.gender === '남').length;
+            const girls = list.filter(s => s.gender === '여').length;
+            const unknown = total - boys - girls;
+
+            if (total === 0) {
+                badge.innerText = "등록: 0명";
+                badge.className = "bg-indigo-50 text-indigo-600 text-xs font-bold px-2.5 py-1 rounded-full border border-indigo-100";
+            } else {
+                let infoText = `등록: ${total}명`;
+                if (boys > 0 || girls > 0) {
+                    infoText += ` (남:${boys}/여:${girls})`;
+                }
+                badge.innerText = infoText;
+                badge.className = "bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm";
+            }
+        }
+
+        // Parse list and extract name and gender if present e.g. "김철수(남)" or "이영희"
+        function getParsedStudentList() {
+            const text = document.getElementById("studentTextarea").value;
+            if (!text.trim()) return [];
+
+            return text.split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0)
+                .map(line => {
+                    // Match pattern: Name(Gender)
+                    const genderMatch = line.match(/^([^\s(]+)\s*\(([남여남여수암암컷수컷])\)$/);
+                    if (genderMatch) {
+                        let gender = '미지정';
+                        const gStr = genderMatch[2];
+                        if (gStr === '남' || gStr === '수') gender = '남';
+                        if (gStr === '여' || gStr === '암') gender = '여';
+                        
+                        return { name: genderMatch[1], gender: gender, raw: line };
+                    }
+                    return { name: line, gender: '미지정', raw: line };
+                });
+        }
+
+        // Main algorithm to group students into 5 slots
+        function generateGroups() {
+            const students = getParsedStudentList();
+            if (students.length === 0) {
+                showToast("학생 명단을 먼저 입력해주세요!", "warning");
+                return;
+            }
+
+            if (students.length < 5) {
+                showToast("학생 수가 너무 적습니다. 최소 5명 이상 필요합니다.", "warning");
+                return;
+            }
+
+            const rule = document.querySelector('input[name="genderRule"]:checked').value;
+
+            // Initialize 5 empty lists
+            const groups = [[], [], [], [], []];
+
+            if (rule === 'balanced') {
+                // Balanced sorting
+                const boys = shuffleArray(students.filter(s => s.gender === '남'));
+                const girls = shuffleArray(students.filter(s => s.gender === '여'));
+                const others = shuffleArray(students.filter(s => s.gender === '미지정'));
+
+                // Distribute boys
+                boys.forEach((boy, index) => {
+                    groups[index % 5].push(boy);
+                });
+
+                // Distribute girls, offset by where boys distribution left off or starting randomly
+                // We'll just distribute cleanly sequentially to maintain balance
+                const startGirlIndex = boys.length % 5;
+                girls.forEach((girl, index) => {
+                    groups[(startGirlIndex + index) % 5].push(girl);
+                });
+
+                // Distribute remainder others
+                const startOtherIndex = (boys.length + girls.length) % 5;
+                others.forEach((other, index) => {
+                    groups[(startOtherIndex + index) % 5].push(other);
+                });
+
+            } else {
+                // Completely random
+                const shuffled = shuffleArray([...students]);
+                shuffled.forEach((student, index) => {
+                    groups[index % 5].push(student);
+                });
+            }
+
+            // Shuffle inner groups so first names in input aren't always first in cards
+            for(let i=0; i<5; i++) {
+                groups[i] = shuffleArray(groups[i]);
+            }
+
+            activeGroups = groups;
+            renderGroups();
+
+            // Toggle view visibility
+            document.getElementById("emptyState").classList.add("hidden");
+            document.getElementById("groupContainer").classList.remove("hidden");
+        }
+
+        // Fisher-Yates Shuffle
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Render the 5 groups into HTML cards
+        function renderGroups() {
+            const colors = [
+                { border: 'border-rose-200', bg: 'bg-rose-50/70', badge: 'bg-rose-500', text: 'text-rose-700', header: 'bg-rose-500', hover: 'hover:bg-rose-100/50' },
+                { border: 'border-amber-200', bg: 'bg-amber-50/70', badge: 'bg-amber-500', text: 'text-amber-700', header: 'bg-amber-500', hover: 'hover:bg-amber-100/50' },
+                { border: 'border-emerald-200', bg: 'bg-emerald-50/70', badge: 'bg-emerald-500', text: 'text-emerald-700', header: 'bg-emerald-500', hover: 'hover:bg-emerald-100/50' },
+                { border: 'border-sky-200', bg: 'bg-sky-50/70', badge: 'bg-sky-500', text: 'text-sky-700', header: 'bg-sky-500', hover: 'hover:bg-sky-100/50' },
+                { border: 'border-violet-200', bg: 'bg-violet-50/70', badge: 'bg-violet-500', text: 'text-violet-700', header: 'bg-violet-500', hover: 'hover:bg-violet-100/50' }
+            ];
+
+            const chemicalNames = ["산소 모둠 (O₂)", "수소 모둠 (H₂)", "탄소 모둠 (C)", "질소 모둠 (N₂)", "헬륨 모둠 (He)"];
+
+            for (let i = 0; i < 5; i++) {
+                const groupStudents = activeGroups[i];
+                const cardContainer = document.getElementById(`groupCard-${i+1}`);
+                const theme = colors[i];
+                
+                // Count genders in group
+                const boysCount = groupStudents.filter(s => s.gender === '남').length;
+                const girlsCount = groupStudents.filter(s => s.gender === '여').length;
+                const undefinedCount = groupStudents.length - boysCount - girlsCount;
+
+                let statsBadge = `${groupStudents.length}명`;
+                if (boysCount > 0 || girlsCount > 0) {
+                    statsBadge += ` (남 ${boysCount} / 여 ${girlsCount})`;
+                }
+
+                let studentsListHtml = "";
+                if (groupStudents.length === 0) {
+                    studentsListHtml = `<p class="text-xs text-slate-400 italic text-center py-4">모둠원이 없습니다.</p>`;
+                } else {
+                    groupStudents.forEach((student, sIdx) => {
+                        let genderColor = 'bg-slate-100 text-slate-600';
+                        let icon = '<i class="fa-solid fa-user text-[10px] opacity-40"></i>';
+                        
+                        if (student.gender === '남') {
+                            genderColor = 'bg-sky-100 text-sky-700';
+                            icon = '<i class="fa-solid fa-mars text-[10px]"></i>';
+                        } else if (student.gender === '여') {
+                            genderColor = 'bg-pink-100 text-pink-700';
+                            icon = '<i class="fa-solid fa-venus text-[10px]"></i>';
+                        }
+
+                        studentsListHtml += `
+                            <div class="flex items-center justify-between p-2.5 bg-white rounded-lg border border-slate-100 shadow-sm transition-all hover:scale-[1.02] cursor-grab active:cursor-grabbing"
+                                 draggable="true" 
+                                 ondragstart="handleDragStart(event, ${i}, ${sIdx})"
+                                 ondragover="handleDragOver(event)"
+                                 ondrop="handleDrop(event, ${i})">
+                                <span class="text-sm font-semibold text-slate-700">${student.name}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${genderColor} flex items-center gap-1">
+                                    ${icon} ${student.gender !== '미지정' ? student.gender : '랜덤'}
+                                </span>
+                            </div>
+                        `;
+                    });
+                }
+
+                cardContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl border-2 ${theme.border} shadow-sm overflow-hidden flex flex-col h-full min-h-[300px]">
+                        <!-- Card Header -->
+                        <div class="${theme.header} text-white p-3.5 text-center">
+                            <h3 class="font-bold text-sm tracking-tight title-font flex items-center justify-center gap-1.5">
+                                <span class="bg-white/20 px-1.5 py-0.5 rounded text-xs">${i+1}모둠</span>
+                                ${chemicalNames[i]}
+                            </h3>
+                            <p class="text-[10px] text-white/80 mt-1 font-mono">${statsBadge}</p>
+                        </div>
+                        <!-- Card Body (Drop zone) -->
+                        <div class="p-3 flex-grow flex flex-col gap-2 ${theme.bg} transition-all duration-200"
+                             ondragover="handleDragOver(event)"
+                             ondrop="handleDrop(event, ${i})">
+                            ${studentsListHtml}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Drag and Drop Logic to allow shifting students between groups
+        let draggedStudentSourceGroup = null;
+        let draggedStudentIndex = null;
+
+        function handleDragStart(event, groupIndex, studentIndex) {
+            draggedStudentSourceGroup = groupIndex;
+            draggedStudentIndex = studentIndex;
+            event.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDrop(event, targetGroupIndex) {
+            event.preventDefault();
+            if (draggedStudentSourceGroup === null || draggedStudentIndex === null) return;
+            
+            // Move student from source group to target group
+            if (draggedStudentSourceGroup !== targetGroupIndex) {
+                const studentToMove = activeGroups[draggedStudentSourceGroup][draggedStudentIndex];
+                
+                // Remove from original
+                activeGroups[draggedStudentSourceGroup].splice(draggedStudentIndex, 1);
+                // Add to target
+                activeGroups[targetGroupIndex].push(studentToMove);
+                
+                // Reset state & re-render
+                draggedStudentSourceGroup = null;
+                draggedStudentIndex = null;
+                renderGroups();
+                showToast("학생이 다른 모둠으로 재배치되었습니다.", "success");
+            }
+        }
+
+        // Toast Messages instead of default browser alert
+        function showToast(message, type = "success") {
+            const toast = document.getElementById("toastNotification");
+            const toastMsg = document.getElementById("toastMessage");
+            
+            toastMsg.innerText = message;
+            
+            if (type === "warning") {
+                toast.className = "bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 rounded-xl flex items-center gap-3 text-sm animate-bounce";
+            } else {
+                toast.className = "bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-3 text-sm";
+            }
+            
+            toast.classList.remove("hidden");
+            
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        // Copy Result text to clipboard using document.execCommand('copy') as requested
+        function copyToClipboard() {
+            const chemicalNames = ["산소 모둠 (O₂)", "수소 모둠 (H₂)", "탄소 모둠 (C)", "질소 모둠 (N₂)", "헬륨 모둠 (He)"];
+            let resultText = "🧪 과학 시간 5모둠 편성 결과 🧪\n\n";
+
+            for(let i=0; i<5; i++) {
+                resultText += `📍 [${i+1}모둠] - ${chemicalNames[i]}\n`;
+                if (activeGroups[i].length === 0) {
+                    resultText += "  (모둠원 없음)\n";
+                } else {
+                    const members = activeGroups[i].map(s => `${s.name}(${s.gender !== '미지정' ? s.gender[0] : '?'})`).join(', ');
+                    resultText += `  👥 모둠원: ${members}\n`;
+                }
+                resultText += "\n";
+            }
+
+            // Create temporary input element
+            const tempInput = document.createElement("textarea");
+            tempInput.value = resultText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("모둠 편성 결과가 클립보드에 복사되었습니다! 메신저나 메모장에 붙여넣어(Ctrl+V) 보세요.", "success");
+                } else {
+                    showToast("복사에 실패했습니다. 수동으로 복사해 주세요.", "warning");
+                }
+            } catch (err) {
+                showToast("복사 중 에러가 발생했습니다.", "warning");
+            }
+
+            document.body.removeChild(tempInput);
+        }
+    </script>
+</body>
+</html>
